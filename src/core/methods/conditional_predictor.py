@@ -19,8 +19,8 @@ COMMIT = "bcd18d1726541da827f7530a724460bd735bc0ed"
 def source_class():
     return load_deepset(SOURCE, HASH_FILE)
 INPUTS = {"base": 1}
-MODES = {"base_set": 256, "base_summary256": 256, "set_plain": 256}
-PARAMETERS = {"base_set": 198401, "base_summary256": 68353, "set_plain": 198145}
+MODES = {"base_set": 256, "base_summary256": 256, "base_summarymatched": 440, "set_plain": 256}
+PARAMETERS = {"base_set": 198401, "base_summary256": 68353, "base_summarymatched": 198441, "set_plain": 198145}
 
 
 def context(mode, n, M, domain, hist):

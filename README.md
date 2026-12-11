@@ -35,6 +35,16 @@ Download [calibration-size-results.zip](https://github.com/leemj4347/few-shot-im
 python analysis/recalculate_calibration_size.py --data /path/to/results/calibration_size/calsize_runs.csv --output /path/to/calibration-size-summary
 ```
 
+## Additional experiments
+
+Download [additional-results.zip](https://github.com/leemj4347/few-shot-image-thresholds/releases/download/additional-experiments/additional-results.zip) and extract it.
+
+```shell
+python analysis/recalculate_additional.py --data /path/to/additional-results --output /path/to/additional-summary
+```
+
+The archive contains capacity-matched H440 measurements, residual diagnostics, finite-query FAR intervals, excluded-task counts, development-selected operating points, and evaluation-stage collection sensitivity results. Collection identifiers are anonymized. Source images, task-score inputs, and model weights are not included.
+
 ## Image experiments
 
 ```powershell
@@ -52,6 +62,10 @@ Individual stages and additional analyses:
 ./run_step.ps1 -Step main
 ./run_step.ps1 -Step ablation
 ./run_step.ps1 -Step calibration_size
+./run_step.ps1 -Step capacity
+./run_step.ps1 -Step review_analysis
+./run_step.ps1 -Step operating_points
+./run_step.ps1 -Step collections
 ./run_analysis.ps1
 ```
 
