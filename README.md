@@ -47,7 +47,11 @@ The archive contains capacity-matched H440 measurements, residual diagnostics, f
 
 ## Task manifests and sampling
 
-Download [registry-sets.zip](https://github.com/leemj4347/few-shot-image-thresholds/releases/download/registry-sets/registry-sets.zip) and extract it.
+Download all ZIP files from [Registry and query manifests](https://github.com/leemj4347/few-shot-image-thresholds/releases/tag/registry-sets) and extract them into the same directory, or use:
+
+```shell
+python analysis/download_task_sets.py --output /path/to/registry-sets
+```
 
 The manifests contain the 2,376 designed internal tasks, including 1,628 constructible and 748 excluded tasks. The constructible tasks comprise 324 fit, 324 calibration, 568 development and 412 test bundles; the test bundles yield 1,016 base, growth and inflow registries.
 
