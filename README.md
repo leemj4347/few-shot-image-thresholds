@@ -45,6 +45,26 @@ python analysis/recalculate_additional.py --data /path/to/additional-results --o
 
 The archive contains capacity-matched H440 measurements, residual diagnostics, finite-query FAR intervals, excluded-task counts, development-selected operating points, and evaluation-stage collection sensitivity results. Collection identifiers are anonymized. Source images, task-score inputs, and model weights are not included.
 
+## Size-matched growth and inflow
+
+Download [matched-growth-results.zip](https://github.com/leemj4347/few-shot-image-thresholds/releases/download/matched-growth/matched-growth-results.zip) and extract it.
+
+```shell
+python analysis/recalculate_matched_growth.py --data /path/to/matched-growth-results --output /path/to/matched-growth-summary
+```
+
+For each test task with an inflow registry, a growth registry and an inflow registry of equal size are compared. Both keep the base registry and add k images, where k is the smaller of the number of images added by inflow and the number available to growth. Growth images are drawn by the growth rule from the non-reserved pool, excluding the task's support and evaluation queries; inflow images are drawn from the reserved new collections, and all of them are used when k equals the inflow addition. Support and evaluation queries, positive queries, trained predictors and the residual calibration value are unchanged, and no model is retrained.
+
+The archive contains `rows.parquet`, `summary.csv`, `paired_diff.csv`, `matched_registries.csv`, `score_ks_by_task.csv`, `matched_sets.parquet` and `schema.json`. Measurements cover n = 10 and 100, α = 0.01 and 0.05, and training seeds 42–46. The fixed DBpHash threshold is evaluated on the same queries. Of 244 eligible tasks, 241 permit matched construction; three have no eligible growth images. Source images, task-score arrays and model weights are not included.
+
+Paired intervals resample task seeds within each domain/size/n/α setting after averaging training seeds, using 2,000 draws and random seed 20261212. They are conditional on the stored predictors, calibration values and task construction.
+
+`matched_sets.parquet` gives anonymous image IDs for the two matched registries. Support, evaluation and positive-query IDs are unchanged from the corresponding task in the registry/query manifests below. To reconstruct the matched registry IDs as well as the summaries, add the manifest directory:
+
+```shell
+python analysis/recalculate_matched_growth.py --data /path/to/matched-growth-results --task-data /path/to/registry-sets --output /path/to/matched-growth-summary
+```
+
 ## Task manifests and sampling
 
 Download all ZIP files from [Registry and query manifests](https://github.com/leemj4347/few-shot-image-thresholds/releases/tag/registry-sets) and extract them into the same directory, or use:
@@ -89,6 +109,7 @@ Positive-query arrays retain the available reference and evaluation edit rows. T
 | Registry measurements | FAR, TPR, BA, violation rates, condition counts and paired intervals |
 | Ablation and calibration-size measurements | Predictor-ablation and calibration-task-count summaries |
 | Additional measurements | H440 summaries, residual and finite-query intervals, fixed development operating points and collection-sensitivity summaries |
+| Size-matched growth and inflow measurements | Paired differences between base, size-matched growth and size-matched inflow registries |
 | Task manifests | Registry/query membership, split assignments, query order, task counts and exclusion counts |
 
 Source images, original image filenames and URLs, official annotations, perceptual-hash caches, embeddings, task-score arrays, pair-score inputs and trained weights are not included. The complete input bundle expected by the image-experiment commands below is therefore not supplied. The numerical archives support reanalysis of stored measurements; they do not independently reproduce image scoring, predictor training, or development-point selection from raw inputs. The task manifests do not change that distinction.
@@ -114,6 +135,7 @@ Individual stages and additional analyses:
 ./run_step.ps1 -Step review_analysis
 ./run_step.ps1 -Step operating_points
 ./run_step.ps1 -Step collections
+./run_step.ps1 -Step matched_growth
 ./run_analysis.ps1
 ```
 
