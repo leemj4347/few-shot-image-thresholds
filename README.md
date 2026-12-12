@@ -45,6 +45,50 @@ python analysis/recalculate_additional.py --data /path/to/additional-results --o
 
 The archive contains capacity-matched H440 measurements, residual diagnostics, finite-query FAR intervals, excluded-task counts, development-selected operating points, and evaluation-stage collection sensitivity results. Collection identifiers are anonymized. Source images, task-score inputs, and model weights are not included.
 
+## Task manifests and sampling
+
+Download [registry-sets.zip](https://github.com/leemj4347/few-shot-image-thresholds/releases/download/registry-sets/registry-sets.zip) and extract it.
+
+The manifests contain the 2,376 designed internal tasks, including 1,628 constructible and 748 excluded tasks. The constructible tasks comprise 324 fit, 324 calibration, 568 development and 412 test bundles; the test bundles yield 1,016 base, growth and inflow registries.
+
+| File | Contents |
+| --- | --- |
+| `tasks.parquet` | Task identifier, partition, domain, size, seed, eligibility and member-file location |
+| `registries.parquet` | Registry kinds, effective sizes and query counts |
+| `images.parquet` | Anonymous image IDs, decoded-pixel identifiers, collection aliases, roles and edit seeds |
+| `split_units.csv` | Collection/group split identifiers and assigned roles |
+| `members/*.npz` | Ordered registry, support, full evaluation, scoring-evaluation and positive-query IDs |
+| `edits.json` | Edit indices and the 23 evaluated edit names |
+| `sampling.json` | Task settings, seed offsets and the DISC21 split recipe |
+| `disc21_reference_split.npz` | Own background/external split as indices in the official reference ordering |
+
+```shell
+python analysis/export_task_sets.py --data /path/to/registry-sets --task test_disc21_random_m10_s00 --output /path/to/task-sets
+```
+
+Support size n uses the first n entries of the ordered support array. The full evaluation pool is retained separately from the scoring pool, which is capped at 5,000 queries for train-role tasks. Fit and calibration use train-role seeds 0–35 and 36–71, respectively. Training seeds are 42–46. Effective settings are also in `configs/task_sampling.json`; decoding and preprocessing are specified in `configs/preprocessing.json` and implemented in the referenced source files.
+
+Image IDs and collection aliases describe this study's selections, not provider filenames. A decoded-pixel identifier permits matching an independently obtained image using `pixel_group_id` in `src/core/hashcache.py`; `variant_seed` supplies its stochastic-edit seed without disclosing the original filename. The manifests can recreate the identifier sets without image pixels. Recreating image scores additionally requires the corresponding source images.
+
+Task and exclusion counts and calibration-overlap statistics can also be recalculated from these manifests:
+
+```shell
+python analysis/recalculate_task_sets.py --data /path/to/registry-sets --output /path/to/task-summary
+```
+
+Positive-query arrays retain the available reference and evaluation edit rows. The reported 23-edit detection metric uses only `evaluated_edit_names` in `edits.json`.
+
+## Reproduction scope
+
+| Available inputs | Results that can be recalculated without NFT images |
+| --- | --- |
+| Registry measurements | FAR, TPR, BA, violation rates, condition counts and paired intervals |
+| Ablation and calibration-size measurements | Predictor-ablation and calibration-task-count summaries |
+| Additional measurements | H440 summaries, residual and finite-query intervals, fixed development operating points and collection-sensitivity summaries |
+| Task manifests | Registry/query membership, split assignments, query order, task counts and exclusion counts |
+
+Source images, original image filenames and URLs, official annotations, perceptual-hash caches, embeddings, task-score arrays, pair-score inputs and trained weights are not included. The complete input bundle expected by the image-experiment commands below is therefore not supplied. The numerical archives support reanalysis of stored measurements; they do not independently reproduce image scoring, predictor training, or development-point selection from raw inputs. The task manifests do not change that distinction.
+
 ## Image experiments
 
 ```powershell
@@ -73,6 +117,6 @@ Use empty result and training-output directories for a new experiment. Completed
 
 ## External resources
 
-- [Few-shot Conformal Prediction with Auxiliary Tasks](https://github.com/ajfisch/few-shot-cp/tree/bcd18d1726541da827f7530a724460bd735bc0ed): obtain the author source at this commit and pass its root to `prepare_inputs.py --fisch-source`. Required files are listed in `configs/dependencies.json`. The source is not redistributed here.
-- [SSCD](https://github.com/facebookresearch/sscd-copy-detection): [TorchScript weights](https://dl.fbaipublicfiles.com/sscd-copy-detection/sscd_disc_mixup.torchscript.pt), downloaded by `sscd_download`. The upstream code uses the [MIT license](https://github.com/facebookresearch/sscd-copy-detection/blob/main/LICENSE).
-- [DISC21](https://ai.meta.com/datasets/disc21-downloads/): obtain images and annotations from the provider under its dataset agreement. Source datasets and their licenses remain with their providers.
+- Fisch et al.: [Few-shot Conformal Prediction with Auxiliary Tasks source](https://github.com/ajfisch/few-shot-cp/tree/bcd18d1726541da827f7530a724460bd735bc0ed), commit `bcd18d1726541da827f7530a724460bd735bc0ed`.
+- SSCD: [source repository](https://github.com/facebookresearch/sscd-copy-detection) and [TorchScript weights](https://dl.fbaipublicfiles.com/sscd-copy-detection/sscd_disc_mixup.torchscript.pt).
+- DISC21: [dataset provider](https://ai.meta.com/datasets/disc21-downloads/). Obtain the reference images, development queries and official ground truth from the provider.

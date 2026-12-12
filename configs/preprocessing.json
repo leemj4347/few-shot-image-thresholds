@@ -1,0 +1,84 @@
+{
+  "decode": {
+    "implementation": "src/core/hashcache.py:load_bgr",
+    "primary_reader": "cv2.imdecode with IMREAD_UNCHANGED",
+    "fallback_reader": "Pillow, first frame",
+    "alpha_background": [
+      255,
+      255,
+      255
+    ],
+    "palette_mode": "RGBA conversion in Pillow fallback",
+    "grayscale_input": "expanded to BGR",
+    "output": "uint8 BGR",
+    "non_uint8_integer": "Scale in float64 by dtype_max/255, add 0.5, then convert to uint8.",
+    "float_input": "Multiply by 255, add 0.5, clip to [0,255], then convert to uint8.",
+    "alpha_rounding": "Composite in float32, add 0.5, clip to [0,255], then convert to uint8.",
+    "exif_orientation": "No EXIF transpose in the decoding path."
+  },
+  "dbphash": {
+    "implementation": "src/core/dbphash.py:preprocess,dct2,band_bits",
+    "resize": [
+      32,
+      32
+    ],
+    "interpolation": "cv2.INTER_AREA",
+    "grayscale": "cv2.COLOR_BGR2GRAY after resize",
+    "dtype": "float32",
+    "scale_divisor": 255.0,
+    "transform": "separable scipy.fftpack.dct with norm=ortho",
+    "bands": {
+      "mid": [
+        8,
+        16,
+        8,
+        16
+      ],
+      "high": [
+        24,
+        32,
+        24,
+        32
+      ]
+    },
+    "band_bits": 64,
+    "energy_epsilon": 1e-08,
+    "binarization": "normalized coefficient >= within-band mean"
+  },
+  "image_identifier": {
+    "implementation": "src/core/hashcache.py:pixel_group_id",
+    "pixel_digest": "SHA256 of contiguous decoded BGR bytes followed by UTF-8 str(image.shape), truncated to 16 hexadecimal digits",
+    "image_id": "Integer catalog row identifier; not an image filename or a perceptual hash"
+  },
+  "phash": {
+    "implementation": "src/core/hashcache.py:phash_bits",
+    "library": "imagehash.phash",
+    "hash_size": 8,
+    "input": "Pillow grayscale"
+  },
+  "sscd": {
+    "implementation": "experiment.py:sscd_tensor,sscd_embed_tensors",
+    "short_side": 288,
+    "aspect_ratio": "preserved",
+    "interpolation": "Pillow BILINEAR",
+    "channels": "RGB",
+    "mean": [
+      0.485,
+      0.456,
+      0.406
+    ],
+    "std": [
+      0.229,
+      0.224,
+      0.225
+    ],
+    "precision": "float32",
+    "output": "L2-normalized descriptor",
+    "crop": "none"
+  },
+  "edits": {
+    "implementation": "src/core/transforms.py",
+    "evaluation_list": "EDITS",
+    "variant_seed_implementation": "src/core/hashcache.py:variant_seed"
+  }
+}

@@ -1,0 +1,344 @@
+{
+  "domains": {
+    "solana": {
+      "pools": [
+        "solana"
+      ],
+      "M": [
+        10,
+        1000,
+        10000
+      ],
+      "structures": [
+        "random"
+      ]
+    },
+    "nft": {
+      "pools": [
+        "nft"
+      ],
+      "M": [
+        10,
+        100,
+        1000
+      ],
+      "structures": [
+        "random"
+      ],
+      "growth": {
+        "new_collections": 1
+      }
+    },
+    "disc21": {
+      "pools": [
+        "disc21_bg"
+      ],
+      "M": [
+        10,
+        1000,
+        100000
+      ],
+      "structures": [
+        "random"
+      ]
+    },
+    "mixed": {
+      "pools": [
+        "solana",
+        "nft",
+        "disc21_bg"
+      ],
+      "M": [
+        10,
+        1000,
+        100000
+      ],
+      "structures": [
+        "random"
+      ]
+    }
+  },
+  "alphas": [
+    0.05,
+    0.01
+  ],
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39,
+    40,
+    41,
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49,
+    50,
+    51,
+    52,
+    53,
+    54,
+    55,
+    56,
+    57,
+    58,
+    59,
+    60,
+    61,
+    62,
+    63,
+    64,
+    65,
+    66,
+    67,
+    68,
+    69,
+    70,
+    71
+  ],
+  "query_collection_frac": 0.3,
+  "holdout_min_reps": 50,
+  "growth": {
+    "factor": 10,
+    "new_collections": 3,
+    "per_collection": null
+  },
+  "n_pos_originals": 200,
+  "n_min_total": 120,
+  "n_max": 100,
+  "schemes": [
+    "dbp"
+  ],
+  "query_holdout_need": 600,
+  "measure_variants": [
+    "gauss_s05",
+    "gauss_s10",
+    "gauss_s20",
+    "jpeg_q05",
+    "jpeg_q02",
+    "median_k05",
+    "median_k09",
+    "rotate_d01",
+    "rotate_d03",
+    "gamma_g080",
+    "gamma_g125",
+    "resize_f075",
+    "resize_f050",
+    "cropkeep_f098",
+    "cropkeep_f095",
+    "cropkeep_f090",
+    "shift_f001",
+    "shift_f003",
+    "padedge_f002",
+    "padedge_f005",
+    "rotkeep_d02",
+    "rotkeep_d05",
+    "text_s10"
+  ],
+  "required_variants": [
+    "gauss_s05",
+    "gauss_s10",
+    "gauss_s20",
+    "jpeg_q05",
+    "jpeg_q02",
+    "median_k05",
+    "median_k09",
+    "rotate_d01",
+    "rotate_d03",
+    "gamma_g080",
+    "gamma_g125",
+    "resize_f075",
+    "resize_f050",
+    "cropkeep_f098",
+    "cropkeep_f095",
+    "cropkeep_f090",
+    "shift_f001",
+    "shift_f003",
+    "padedge_f002",
+    "padedge_f005",
+    "rotkeep_d02",
+    "rotkeep_d05",
+    "text_s10"
+  ],
+  "min_variant_members": 20,
+  "train_M": [
+    10,
+    100,
+    1000
+  ],
+  "cal_frac": 0.5,
+  "min_cal_tasks": 150,
+  "train_eval_cap": 5000,
+  "support_random": true,
+  "eval_all": true,
+  "domain_pool_order": {
+    "solana": [
+      "solana"
+    ],
+    "nft": [
+      "nft"
+    ],
+    "disc21": [
+      "disc21_bg"
+    ],
+    "mixed": [
+      "solana",
+      "nft",
+      "disc21_bg"
+    ]
+  },
+  "training_seeds": [
+    42,
+    43,
+    44,
+    45,
+    46
+  ],
+  "support_sizes": [
+    10,
+    20,
+    50,
+    100
+  ],
+  "nominal_levels": [
+    0.01,
+    0.05,
+    0.2
+  ],
+  "seed_offsets": {
+    "registry": 0,
+    "ensure_variant_members": 104729,
+    "growth": 7919,
+    "inflow": 104729,
+    "query_holdout": 2654435761,
+    "inflow_reserve": 22801763,
+    "normal_queries": 15485863,
+    "support_shuffle": 90001,
+    "positive_originals": 32452843,
+    "training_query_cap": 7777,
+    "bootstrap": 20261016
+  },
+  "disc21_reference_split": {
+    "seed": 20260918,
+    "reference_count": 300000,
+    "generator": "numpy.random.default_rng",
+    "operation": "permute canonical reference indices; first 150000 are background, remaining 150000 are external; sort each subset",
+    "index_order": "numeric order of official reference identifiers",
+    "file": "disc21_reference_split.npz"
+  },
+  "disc21_external_tasks": {
+    "implementation": "experiments/evaluate_disc21.py:design,registry",
+    "seed_entropy": 20261017,
+    "registry_seeds": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38,
+      39,
+      40,
+      41,
+      42,
+      43,
+      44,
+      45,
+      46,
+      47,
+      48,
+      49,
+      50,
+      51,
+      52,
+      53,
+      54,
+      55,
+      56,
+      57,
+      58,
+      59
+    ],
+    "base_sizes": [
+      10,
+      1000
+    ],
+    "growth_factor": 10,
+    "positive_reference_cap": 200,
+    "support_count": 100,
+    "rng_entropy": "[seed_entropy, M, registry_seed]",
+    "annotations": "Obtain official development ground truth from the DISC21 provider."
+  }
+}
