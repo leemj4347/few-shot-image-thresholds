@@ -78,7 +78,7 @@ Download [additional-results.zip](https://github.com/leemj4347/few-shot-image-th
 python analysis/recalculate_additional.py --data /path/to/additional-results --output /path/to/additional-summary
 ```
 
-The archive contains capacity-matched H440 measurements, residual diagnostics, finite-query FAR intervals, excluded-task counts, development-selected operating points, and evaluation-stage collection sensitivity results. Collection identifiers are anonymized. Source images, task-score inputs, and model weights are supplied separately in the score-input release.
+The archive contains capacity-matched H440 measurements, residual diagnostics, finite-query FAR intervals, excluded-task counts, development-selected operating points, and evaluation-stage collection sensitivity results. Collection identifiers are anonymized. Source images are not included. Score inputs and model weights are supplied separately in the score-input release.
 
 ## Size-matched growth and inflow
 
@@ -90,7 +90,7 @@ python analysis/recalculate_matched_growth.py --data /path/to/matched-growth-res
 
 For each test task with an inflow registry, a growth registry and an inflow registry of equal size are compared. Both keep the base registry and add k images, where k is the smaller of the number of images added by inflow and the number available to growth. Growth images are drawn by the growth rule from the non-reserved pool, excluding the task's support and evaluation queries; inflow images are drawn from the reserved new collections, and all of them are used when k equals the inflow addition. Support and evaluation queries, positive queries, trained predictors and the residual calibration value are unchanged, and no model is retrained.
 
-The archive contains `rows.parquet`, `summary.csv`, `paired_diff.csv`, `matched_registries.csv`, `score_ks_by_task.csv`, `matched_sets.parquet` and `schema.json`. Measurements cover n = 10 and 100, α = 0.01 and 0.05, and training seeds 42–46. The fixed DBpHash threshold is evaluated on the same queries. Of 244 eligible tasks, 241 permit matched construction; three have no eligible growth images. Source images, task-score arrays and model weights are supplied separately in the score-input release.
+The archive contains `rows.parquet`, `summary.csv`, `paired_diff.csv`, `matched_registries.csv`, `score_ks_by_task.csv`, `matched_sets.parquet` and `schema.json`. Measurements cover n = 10 and 100, α = 0.01 and 0.05, and training seeds 42–46. The fixed DBpHash threshold is evaluated on the same queries. Of 244 eligible tasks, 241 permit matched construction; three have no eligible growth images. Source images and size-matched task-score arrays are not included. Internal task scores and model weights are supplied separately in the score-input release.
 
 Paired intervals resample task seeds within each domain/size/n/α setting after averaging training seeds, using 2,000 draws and random seed 20261212. They are conditional on the stored predictors, calibration values and task construction.
 
