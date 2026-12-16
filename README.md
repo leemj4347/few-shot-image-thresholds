@@ -2,6 +2,41 @@
 
 Support-based threshold prediction and residual calibration for image-copy detection.
 
+## Score inputs and trained predictors
+
+Download the [score inputs and trained predictors](https://github.com/leemj4347/few-shot-image-thresholds/releases/tag/training-inputs), or run:
+
+```shell
+python -m pip install -r requirements-analysis.txt
+python -m pip install torch==2.14.1
+python download_training_inputs.py --output score-data
+```
+
+Evaluate a saved predictor:
+
+```shell
+python score_experiments.py --inputs score-data/score-inputs --models score-data/trained-models --output results/saved-scores
+```
+
+Train and evaluate the same setting from score inputs:
+
+```shell
+python score_experiments.py --inputs score-data/score-inputs --output results/retrained-scores --train
+```
+
+The default setting is DBpHash, the proposed predictor, n = 100, alpha = 0.01 and training seed 42, with NP and Fisch calibration. Select settings with `--scheme`, `--family`, `--n`, `--alpha` and `--seed`. Add `--all` to run every available setting matching those filters. Each output directory must be new.
+
+```shell
+python score_experiments.py --inputs score-data/score-inputs --output results/few-shot --n 10 --all
+python score_experiments.py --inputs score-data/score-inputs --output results/disc21 --evaluation disc21
+```
+
+The release contains 1,628 internal task bundles per representation (DBpHash, pHash and SSCD), 120 DISC21 external-evaluation bundles, and 400 trained predictor checkpoints. Tasks retain the ordered normal support scores, evaluation scores, edited-positive scores, and development pair-score inputs. `tasks.json` specifies the partitions and file checksums; `models.json` specifies the model settings and checkpoint checksums. The separate registry/query manifests below identify the image sets.
+
+The predictor families are `proposed`, `h256`, `h440`, `no_standardization`, `no_registry_size` and `original_deepset`. The latter three are DBpHash input ablations. pHash and SSCD provide the proposed predictor at n = 10 and 100 and alpha = 0.01 and 0.05. DISC21 evaluation uses the DBpHash proposed/H256 settings at those support sizes and levels. SSCD checkpoints are the threshold predictors trained in this study, not the SSCD image encoder.
+
+`image_hashes.parquet` and `variant_hashes.parquet` contain this study's perceptual hashes keyed by the anonymous image IDs in the manifests. They contain no image pixels or original filenames. SSCD embeddings, source images and official DISC21 annotations are not included. Score-input experiments do not require those files or a GPU. Fisch source files are obtained from the pinned upstream commit by the download command.
+
 ## Numerical results
 
 Download [registry-metrics.zip](https://github.com/leemj4347/few-shot-image-thresholds/releases/download/paper-results/registry-metrics.zip) and extract it.
@@ -19,7 +54,7 @@ The archive contains evaluation measurements. It supports recalculation of the r
 
 ## Predictor ablations
 
-Download [ablation-results.zip](https://github.com/leemj4347/few-shot-image-thresholds/releases/download/predictor-ablations/ablation-results.zip) and extract it. It contains registry-level results for three input variants, both calibration rules, four support sizes, three nominal levels and five seeds; model weights are not included.
+Download [ablation-results.zip](https://github.com/leemj4347/few-shot-image-thresholds/releases/download/predictor-ablations/ablation-results.zip) and extract it. It contains registry-level results for three input variants, both calibration rules, four support sizes, three nominal levels and five seeds; model weights are supplied separately in the score-input release.
 
 ```shell
 python analysis/recalculate_ablation.py --data /path/to/results/ABL --main-data /path/to/metrics --output /path/to/ablation-summary
@@ -43,7 +78,7 @@ Download [additional-results.zip](https://github.com/leemj4347/few-shot-image-th
 python analysis/recalculate_additional.py --data /path/to/additional-results --output /path/to/additional-summary
 ```
 
-The archive contains capacity-matched H440 measurements, residual diagnostics, finite-query FAR intervals, excluded-task counts, development-selected operating points, and evaluation-stage collection sensitivity results. Collection identifiers are anonymized. Source images, task-score inputs, and model weights are not included.
+The archive contains capacity-matched H440 measurements, residual diagnostics, finite-query FAR intervals, excluded-task counts, development-selected operating points, and evaluation-stage collection sensitivity results. Collection identifiers are anonymized. Source images, task-score inputs, and model weights are supplied separately in the score-input release.
 
 ## Size-matched growth and inflow
 
@@ -55,7 +90,7 @@ python analysis/recalculate_matched_growth.py --data /path/to/matched-growth-res
 
 For each test task with an inflow registry, a growth registry and an inflow registry of equal size are compared. Both keep the base registry and add k images, where k is the smaller of the number of images added by inflow and the number available to growth. Growth images are drawn by the growth rule from the non-reserved pool, excluding the task's support and evaluation queries; inflow images are drawn from the reserved new collections, and all of them are used when k equals the inflow addition. Support and evaluation queries, positive queries, trained predictors and the residual calibration value are unchanged, and no model is retrained.
 
-The archive contains `rows.parquet`, `summary.csv`, `paired_diff.csv`, `matched_registries.csv`, `score_ks_by_task.csv`, `matched_sets.parquet` and `schema.json`. Measurements cover n = 10 and 100, α = 0.01 and 0.05, and training seeds 42–46. The fixed DBpHash threshold is evaluated on the same queries. Of 244 eligible tasks, 241 permit matched construction; three have no eligible growth images. Source images, task-score arrays and model weights are not included.
+The archive contains `rows.parquet`, `summary.csv`, `paired_diff.csv`, `matched_registries.csv`, `score_ks_by_task.csv`, `matched_sets.parquet` and `schema.json`. Measurements cover n = 10 and 100, α = 0.01 and 0.05, and training seeds 42–46. The fixed DBpHash threshold is evaluated on the same queries. Of 244 eligible tasks, 241 permit matched construction; three have no eligible growth images. Source images, task-score arrays and model weights are supplied separately in the score-input release.
 
 Paired intervals resample task seeds within each domain/size/n/α setting after averaging training seeds, using 2,000 draws and random seed 20261212. They are conditional on the stored predictors, calibration values and task construction.
 
@@ -111,8 +146,10 @@ Positive-query arrays retain the available reference and evaluation edit rows. T
 | Additional measurements | H440 summaries, residual and finite-query intervals, fixed development operating points and collection-sensitivity summaries |
 | Size-matched growth and inflow measurements | Paired differences between base, size-matched growth and size-matched inflow registries |
 | Task manifests | Registry/query membership, split assignments, query order, task counts and exclusion counts |
+| Score inputs and own predictor checkpoints | Predictor retraining, residual calibration and registry evaluation from stored scores |
+| Own perceptual hashes | Pair/registry hash scores for images and edits represented in the supplied hash tables |
 
-Source images, original image filenames and URLs, official annotations, perceptual-hash caches, embeddings, task-score arrays, pair-score inputs and trained weights are not included. The complete input bundle expected by the image-experiment commands below is therefore not supplied. The numerical archives support reanalysis of stored measurements; they do not independently reproduce image scoring, predictor training, or development-point selection from raw inputs. The task manifests do not change that distinction.
+Source images, original image filenames and URLs, official annotations, SSCD embeddings and the SSCD encoder weights are not included. The score-input commands reproduce predictor training and evaluation without NFT images. They begin with stored similarity scores, rather than regenerating those scores from image pixels. The original image-experiment commands below additionally require the source images and the input files listed in `configs/inputs.json`; that complete image-input bundle is not supplied.
 
 ## Image experiments
 
