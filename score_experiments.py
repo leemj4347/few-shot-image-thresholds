@@ -83,7 +83,7 @@ def select_cases(args, cases):
                 filters[key] = value
     selected = [c for c in cases if all(value is None or c[key] == value for key, value in filters.items())]
     if args.evaluation == 'disc21':
-        selected = [c for c in selected if c['scheme'] == 'dbp' and c['family'] in ['proposed','h256'] and c['n'] in [10,100] and c['alpha'] in [0.01,0.05]]
+        selected = [c for c in selected if c['scheme'] in ['dbp','sscd'] and c['family'] in ['proposed','h256'] and c['n'] in [10,100] and c['alpha'] in [0.01,0.05]]
     if not selected:
         raise ValueError('No model matches the requested settings')
     return selected
@@ -119,7 +119,7 @@ def main():
     if (len(fit), len(cal), len(dev), len(test)) != (324,324,568,412):
         raise ValueError('Unexpected task partition sizes')
     if args.evaluation == 'disc21':
-        test = load_tasks(inputs, 'dbp', 'disc21')
+        test = load_tasks(inputs, args.scheme, 'disc21')
         names = ['real_edit']
     thresholds = read_json(inputs / 'thresholds.json')[args.scheme]
     baseline = thresholds['DBpHash fixed'] if args.scheme == 'dbp' else thresholds['Hash convention (10 bits)' if args.scheme == 'phash' else 'Equal error rate']
