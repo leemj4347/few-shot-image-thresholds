@@ -1,5 +1,6 @@
 # Baselines for small support sets
 from __future__ import annotations
+import math
 import numpy as np, pandas as pd
 from scipy.stats import binom
 import experiment as C
@@ -18,8 +19,33 @@ def np_rank(N, alpha, delta=C.DELTA):
     return k if k <= N else None
 
 
+def np_threshold(scores, alpha, g):
+    z = np.sort(np.asarray(scores, float))
+    k = np_rank(len(z), alpha)
+    return (C.succ(float(z[k - 1]), g), k) if k else (float("inf"), None)
 
 
+def pooled_thresholds(fit, alphas, g):
+    sizes = sorted({int(b.reg["base"]["M"]) for b in fit})
+    pooled, info = {}, []
+    for a in alphas:
+        allz = np.concatenate([b.reg["base"]["Z_eval"] for b in fit])
+        pooled[a, "global"] = np_threshold(allz, a, g)
+        for M in sizes:
+            zM = np.concatenate([b.reg["base"]["Z_eval"] for b in fit if int(b.reg["base"]["M"]) == M])
+            pooled[a, M] = np_threshold(zM, a, g)
+        info.append(dict(method="Pooled NP", alpha=a, global_tau=pooled[a, "global"][0],
+                         global_rank=pooled[a, "global"][1], pooled_scores=int(len(allz)),
+                         by_M={str(M): pooled[a, M][0] for M in sizes}))
+    return pooled, sizes, info
+
+
+def pooled_rows(regs, n, alpha, pooled, sizes, names):
+    for b, kind, d in regs:
+        nearest = min(sizes, key=lambda x: (abs(math.log10(x) - math.log10(int(d["M"]))), -x))
+        yield C.row(b, kind, d, pooled[alpha, "global"][0], n, alpha, "Pooled NP (global)", names)
+        yield C.row(b, kind, d, pooled[alpha, nearest][0], n, alpha, "Pooled NP (nearest M)", names,
+                    pooled_M=nearest)
 
 
 def main(args, out):
@@ -33,10 +59,12 @@ def main(args, out):
     if args.smoke: regs = regs[:80]
 
     floor = float(np.min(np.diff(g)))
-    rows, info = [], []
+    rows = []
+    pooled, sizes, info = pooled_thresholds(fit, ALPHAS, g)
 
     for n in ns:
         for a in ALPHAS:
+            rows.extend(pooled_rows(regs, n, a, pooled, sizes, names))
             t = []
             for b in cal:
                 d = b.reg["base"]

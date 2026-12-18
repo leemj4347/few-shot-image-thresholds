@@ -52,6 +52,16 @@ The output contains condition summaries, registry FAR order statistics, edit-wis
 
 The archive contains evaluation measurements. It supports recalculation of the reported numerical analyses, rather than model retraining or image-score generation.
 
+## Pooled NP baselines
+
+The numerical archive includes the global and nearest-registry-size pooled NP results in `metrics/support_baselines/`. To recompute these methods from the public DBpHash score inputs:
+
+```shell
+python analysis/recalculate_pooled_np.py --inputs score-data/score-inputs --output results/pooled-np
+```
+
+This command uses the normal evaluation scores of the 324 fit tasks. It pools them globally or by the registry size nearest in log10 M, with ties assigned to the larger size. It does not use the new registry's support queries or train a predictor. Outputs are registry-level rows, condition summaries and fitted thresholds for n = 10, 20, 50 and 100 and alpha = 0.01 and 0.05. Add `--n 100` for the main comparison.
+
 ## Predictor ablations
 
 Download [ablation-results.zip](https://github.com/leemj4347/few-shot-image-thresholds/releases/download/predictor-ablations/ablation-results.zip) and extract it. It contains registry-level results for three input variants, both calibration rules, four support sizes, three nominal levels and five seeds; model weights are supplied separately in the score-input release.
