@@ -257,13 +257,17 @@ def part_sens(S, out, smoke):
             tau_g = G.tau.to_dict()
             for c in ['(none)'] + colls:
                 keep = [k for k in ev if c == '(none)' or c not in reg_coll.get(k, set())]
-                ks = set(keep)
                 far_new, n_new = ({}, {})
                 for k in keep:
                     allz, per = ev[k]
                     zc = per.get(c, np.zeros(0)) if c != '(none)' else np.zeros(0)
                     n_new[k] = len(allz) - len(zc)
+                    if n_new[k] == 0:
+                        continue
                     far_new[k] = lambda tau, allz=allz, zc=zc, nn=n_new[k]: (count_ge(allz, tau) - count_ge(zc, tau)) / nn
+                empty_query_registries = len(keep) - len(far_new)
+                keep = [k for k in keep if k in far_new]
+                ks = set(keep)
                 base_ba = {k: (tpr_g[k] + 1 - far_new[k](tau_g[k])) / 2 for k in keep}
                 X = A[A._key.isin(ks)].copy()
                 X['FAR'] = [far_new[k](t) if not s else 0.0 for k, t, s in zip(X._key, X.tau, X.sentinel)]
@@ -273,7 +277,7 @@ def part_sens(S, out, smoke):
                 cond = C.condition_table(X.drop(columns='_key'))
                 summ = C.method_summary(cond.assign(training_seed=cond.training_seed.fillna(-1)))
                 for r in summ.itertuples(index=False):
-                    rows.append(dict(left_out=c, registries_kept=len(keep), n=n, alpha=a, method=r.method, conditions=int(r.conditions), passing=float(r.passing), V=float(r.V), FAR=float(r.FAR), TPR23=float(r.TPR23)))
+                    rows.append(dict(left_out=c, registries_kept=len(keep), empty_query_registries=empty_query_registries, n=n, alpha=a, method=r.method, conditions=int(r.conditions), passing=float(r.passing), V=float(r.V), FAR=float(r.FAR), TPR23=float(r.TPR23)))
     L = pd.DataFrame(rows)
     C.save_csv(L, out / 'leave_one_collection_out.csv')
     full = L[L.left_out == '(none)'].set_index(['n', 'alpha', 'method'])

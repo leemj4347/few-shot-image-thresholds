@@ -24,10 +24,11 @@ Train and evaluate the same setting from score inputs:
 python score_experiments.py --inputs score-data/score-inputs --output results/retrained-scores --train
 ```
 
-The default setting is DBpHash, the proposed predictor, n = 100, alpha = 0.01 and training seed 42, with NP and Fisch calibration. Select settings with `--scheme`, `--family`, `--n`, `--alpha` and `--seed`. Add `--all` to run every available setting matching those filters. Each output directory must be new.
+The default setting is DBpHash, the proposed predictor, n = 100, alpha = 0.01 and training seed 42, with NP and Fisch calibration. Select settings with `--scheme`, `--family`, `--n`, `--alpha` and `--seed`. Add `--all` to run all 400 available settings across DBpHash, pHash and SSCD. Filters restrict that set; `--all --scheme dbp` selects the 360 DBpHash settings. Each output directory must be new.
 
 ```shell
-python score_experiments.py --inputs score-data/score-inputs --output results/few-shot --n 10 --all
+python score_experiments.py --inputs score-data/score-inputs --output results/all-scores --all
+python score_experiments.py --inputs score-data/score-inputs --output results/few-shot --scheme dbp --n 10 --all
 python score_experiments.py --inputs score-data/score-inputs --output results/disc21 --evaluation disc21
 ```
 
@@ -85,10 +86,10 @@ python analysis/recalculate_calibration_size.py --data /path/to/results/calibrat
 Download [additional-results.zip](https://github.com/leemj4347/few-shot-image-thresholds/releases/download/additional-experiments/additional-results.zip) and extract it.
 
 ```shell
-python analysis/recalculate_additional.py --data /path/to/additional-results --output /path/to/additional-summary
+python analysis/recalculate_additional.py --data /path/to/additional-results --main-data /path/to/metrics --ablation-data /path/to/results/ABL --task-data /path/to/registry-sets --score-inputs score-data/score-inputs --output /path/to/additional-summary
 ```
 
-The archive contains capacity-matched H440 measurements, residual diagnostics, finite-query FAR intervals, excluded-task counts, development-selected operating points, and evaluation-stage collection sensitivity results. Collection identifiers are anonymized. Source images are not included. Score inputs and model weights are supplied separately in the score-input release.
+The archive contains capacity-matched H440 measurements, residual diagnostics, finite-query FAR intervals, excluded-task counts, development-selected operating points, and evaluation-stage collection sensitivity results. The command also recalculates detection-floor counts (Supplementary Table S5), FAR-interval summaries by evaluation-pool size (Table S8), and collection exclusion from the released scores and manifests (Table S9). Registries with no remaining normal evaluation queries after exclusion are omitted for every method; `empty_query_registries` records their number. Collection identifiers are anonymized. Source images are not included. Score inputs and model weights are supplied separately in the score-input release.
 
 ## Size-matched growth and inflow
 
@@ -193,3 +194,4 @@ Use empty result and training-output directories for a new experiment. Completed
 - Fisch et al.: [Few-shot Conformal Prediction with Auxiliary Tasks source](https://github.com/ajfisch/few-shot-cp/tree/bcd18d1726541da827f7530a724460bd735bc0ed), commit `bcd18d1726541da827f7530a724460bd735bc0ed`.
 - SSCD: [source repository](https://github.com/facebookresearch/sscd-copy-detection) and [TorchScript weights](https://dl.fbaipublicfiles.com/sscd-copy-detection/sscd_disc_mixup.torchscript.pt).
 - DISC21: [dataset provider](https://ai.meta.com/datasets/disc21-downloads/). Obtain the reference images, development queries and official ground truth from the provider.
+- NFT-Classifier: [Shaun Mak, Kaggle, version 3](https://www.kaggle.com/datasets/shaunmak/nft-classifier/versions/3), updated 6 April 2022. The images are not redistributed.

@@ -77,6 +77,10 @@ def classify(A, a):
     cls = np.where(lo > a, 'above', np.where(hi <= a, 'below', 'undetermined'))
     return A.assign(k=k, ci_low=lo, ci_high=hi, ci_class=cls, point_violation=A.FAR.to_numpy() > a + 1e-12)
 
+def farci_summary(g):
+    return pd.Series(dict(registries=len(g), point_violation=float(g.point_violation.mean()), above=float((g.ci_class == 'above').mean()), below=float((g.ci_class == 'below').mean()), undetermined=float((g.ci_class == 'undetermined').mean()), violation_but_undetermined=float(((g.ci_class == 'undetermined') & g.point_violation).mean()), no_violation_but_undetermined=float(((g.ci_class == 'undetermined') & ~g.point_violation).mean()), min_pool=int(g.n_eval.min()), median_pool=float(g.n_eval.median())))
+
+
 def part_farci(out):
     frames = []
     for n in (10, 100):
@@ -98,11 +102,9 @@ def part_farci(out):
     A['pool_band'] = band
     cols = ['method', 'n', 'alpha']
 
-    def summarize(g):
-        return pd.Series(dict(registries=len(g), point_violation=float(g.point_violation.mean()), above=float((g.ci_class == 'above').mean()), below=float((g.ci_class == 'below').mean()), undetermined=float((g.ci_class == 'undetermined').mean()), violation_but_undetermined=float(((g.ci_class == 'undetermined') & g.point_violation).mean()), no_violation_but_undetermined=float(((g.ci_class == 'undetermined') & ~g.point_violation).mean()), min_pool=int(g.n_eval.min()), median_pool=float(g.n_eval.median())))
-    S1 = A.groupby(cols).apply(summarize).reset_index()
-    S2 = A.groupby(cols + ['pool_band']).apply(summarize).reset_index()
-    S3_ = A.groupby(cols + ['domain']).apply(summarize).reset_index()
+    S1 = A.groupby(cols).apply(farci_summary).reset_index()
+    S2 = A.groupby(cols + ['pool_band']).apply(farci_summary).reset_index()
+    S3_ = A.groupby(cols + ['domain']).apply(farci_summary).reset_index()
     C.save_csv(S1, out / 'farci_by_method.csv')
     C.save_csv(S2, out / 'farci_by_pool_band.csv')
     C.save_csv(S3_, out / 'farci_by_domain.csv')
@@ -172,13 +174,13 @@ def part_disc(out, B):
     ok = summ[summ.V <= C.DELTA + 1e-12]
     return {'max_TPR_among_V_le_delta': float(ok.TPR23.max()) if len(ok) else None}
 
-def part_floor(out):
+def part_floor(out, conditions=None):
     frames = []
     for step in ('main', 'support_baselines', 'ABL', 'capacity'):
         p = C.stored(C.RESULTS / step / 'conditions.csv')
-        if p.exists():
+        if conditions is None and p.exists():
             frames.append(pd.read_csv(p).assign(source=step))
-    D = pd.concat(frames, ignore_index=True)
+    D = pd.concat(frames, ignore_index=True) if conditions is None else conditions.copy()
     key = ['domain', 'structure', 'kind', 'M', 'n', 'alpha', 'method', 'training_seed']
     D = D.drop_duplicates(key)
     D['alpha'] = D.alpha.round(2)
